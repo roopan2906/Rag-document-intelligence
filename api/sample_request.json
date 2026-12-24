@@ -1,0 +1,6 @@
+{
+  "question": "What is the employee referral bonus and when is it paid?",
+  "session_id": "demo-session",
+  "top_k": 5,
+  "use_history": true
+}

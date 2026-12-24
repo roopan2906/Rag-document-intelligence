@@ -93,6 +93,12 @@ class RetrievalInfo(BaseModel):
     top_score: float
     scores: list[float] = Field(default_factory=list)
     lexical_coverage: float = 0.0
+    weighted_coverage: float = Field(
+        default=0.0, description="IDF-weighted share of question terms found in the context."
+    )
+    oov_terms: list[str] = Field(
+        default_factory=list, description="Question terms absent from the whole corpus."
+    )
     missing_terms: list[str] = Field(default_factory=list)
     sources: list[str] = Field(default_factory=list)
 

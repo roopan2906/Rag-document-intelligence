@@ -11,6 +11,7 @@
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](api/main.py)
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-ff4b4b?logo=streamlit&logoColor=white)](app/streamlit_app.py)
 [![Docker](https://img.shields.io/badge/deploy-docker%20compose-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
+[![CI](https://github.com/roopan2906/Rag-document-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/roopan2906/Rag-document-intelligence/actions/workflows/ci.yml)
 
 ![Chat interface](reports/screenshots/chat_preview.png)
 
@@ -466,12 +467,13 @@ Everything below was executed in the build environment on 2026-12-24 (Python 3.1
 | Retrieval quality | gold chunk rank across the 30 answerable benchmark questions | rank 1 for **23/30**, rank 2 for 6/30, rank 5 for 1/30 — hit-rate@5 100 % |
 | Benchmark | `python evaluation/evaluate.py --compare-chunks 700` | hit-rate@5 **100 %**, MRR **0.873**, correctness **100 %**, refusal **100 %**, p95 **7.8 ms** |
 | Depth sweep | `python evaluation/evaluate.py --k 3` | hit-rate@3 96.7 %, MRR 0.867 — confirms `k=5` default |
-| Tests | `pytest -v` | **30 passed in 2.44 s** |
+| Tests | `pytest -v` | **30 passed in 2.50 s** (also passes via `python -m pytest`) |
 | API | `uvicorn api.main:app` + curl every endpoint | `/`, `/health`, `/ask`, `/ingest`, `/documents`, `/history` all **200** with real payloads; validation errors 422; unsupported upload 400 |
 | UI | Streamlit on `:8501` + `AppTest` scripted chat turns | page 200, no exceptions, answer with 3 ranked sources + citations, and the off-corpus question refused through the UI |
 | Notebook | `jupyter nbconvert --execute` | **19 cells, 0 errors**, outputs committed |
 | Compose | YAML parsed and asserted (services, ports, env, volumes) | api/app/mongo wired, `API_URL=http://api:8000`, Ollama behind a profile |
 | Fresh-clone replay | `tar` the tracked tree (no `.venv`, no index, no `.env`) into `/tmp`, then ingest → pytest → benchmark → boot uvicorn → `POST /ask` | 157 chunks, 30 passed, metrics unchanged, `/health` ok, answers cite `nexalingo_hr_policy.md`, off-corpus question refused — a clean checkout needs nothing but `pip install` |
+| CI (GitHub Actions) | [both jobs on PR #1](https://github.com/roopan2906/Rag-document-intelligence/actions/workflows/ci.yml) | `Tests + evaluation` **pass** (1 m 50 s), `API smoke test` **pass** (1 m 24 s) |
 | Docker build | not run in this sandbox (no Docker daemon) | Dockerfiles follow the verified local install path; compose config validated structurally |
 
 **Environment substitutions (both automatic, both visible in `/health`):**

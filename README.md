@@ -223,7 +223,7 @@ Benchmark: **35 questions** over the 5-document demo corpus (30 answerable + 5 u
 | **Answer correctness** | **100.0 %** (30/30) | ≥ 80 % | ✅ |
 | **Refusal accuracy** | **100.0 %** (5/5) | ≥ 90 % | ✅ |
 | False-refusal rate | 0.0 % (0/30) | ≤ 10 % | ✅ |
-| Latency p50 / p95 | **6.3 ms / 7.6 ms** | — | — |
+| Latency p50 / p95 | **7.0 ms / 7.8 ms** | — | — |
 
 | Category | Qs | Hit-rate@5 | Answer correctness | Refusal accuracy |
 |---|---|---|---|---|
@@ -236,14 +236,16 @@ Benchmark: **35 questions** over the 5-document demo corpus (30 answerable + 5 u
 
 ![Evaluation chart](reports/screenshots/evaluation_metrics_by_category.png)
 
+Timings are end-to-end `RagChain.ask()` on a shared CPU runner: p50 already includes embedding the question and the FAISS search. Run-to-run variation is ±1 ms, so treat the latency figures as an order of magnitude (single-digit milliseconds), not a benchmark. Retrieval dominates; generation is 0.0–0.1 ms in extractive mode.
+
 **Chunk-size tuning** (same 35 questions, `--compare-chunks 700`):
 
-| Chunking | Hit-rate@5 | MRR | Correctness | p95 latency |
+| Chunking | Hit-rate@5 | MRR | Correctness | False refusals |
 |---|---|---|---|---|
-| **1000 / 200 (default)** | **100.0 %** | **0.873** | **100.0 %** | 6.9 ms |
-| 700 / 140 | 96.7 % | 0.753 | 90.0 % | 8.0 ms |
+| **1000 / 200 (default)** | **100.0 %** | **0.873** | **100.0 %** | 0 / 30 |
+| 700 / 140 | 96.7 % | 0.753 | 90.0 % | 1 / 30 (`fact-08`) |
 
-Smaller chunks fragmented multi-sentence facts (the "214 employees" and "INR 42.6 crore" sentences lost their headings), so **1000/200 was kept**. Retrieval depth was also swept: at `k = 3` hit-rate drops to 96.7 %, which is what fixed the default at `k = 5`.
+Smaller chunks fragmented multi-sentence facts (the "214 employees" and "INR 42.6 crore" sentences lost their headings) and even caused one false refusal, so **1000/200 was kept**. Latency was indistinguishable between the two settings (≈7 ms p50 for both) — the difference is answer quality, not speed. Retrieval depth was also swept: at `k = 3` hit-rate drops to 96.7 %, which is what fixed the default at `k = 5`.
 
 **Read the numbers honestly:** in this environment answers were *extractive*, so "answer correctness" measures end-to-end retrieval groundedness (the returned evidence contains the expected facts) rather than a model's prose quality, and the guardrail constants were calibrated on this benchmark (in-sample). Both caveats, plus the offline-embedder substitution, are spelled out in [reports/evaluation_report.md §5](reports/evaluation_report.md#5-threats-to-validity-honest-limitations).
 
@@ -462,7 +464,7 @@ Everything below was executed in the build environment on 2026-12-24 (Python 3.1
 |---|---|---|
 | Ingest | `python src/ingest.py --docs data/sample_docs` | 5 documents, 23 pages, 107 479 chars → **157 chunks**, FAISS index persisted |
 | Retrieval quality | gold chunk rank across the 30 answerable benchmark questions | rank 1 for **23/30**, rank 2 for 6/30, rank 5 for 1/30 — hit-rate@5 100 % |
-| Benchmark | `python evaluation/evaluate.py --compare-chunks 700` | hit-rate@5 **100 %**, MRR **0.873**, correctness **100 %**, refusal **100 %**, p95 **7.6 ms** |
+| Benchmark | `python evaluation/evaluate.py --compare-chunks 700` | hit-rate@5 **100 %**, MRR **0.873**, correctness **100 %**, refusal **100 %**, p95 **7.8 ms** |
 | Depth sweep | `python evaluation/evaluate.py --k 3` | hit-rate@3 96.7 %, MRR 0.867 — confirms `k=5` default |
 | Tests | `pytest -v` | **30 passed in 2.44 s** |
 | API | `uvicorn api.main:app` + curl every endpoint | `/`, `/health`, `/ask`, `/ingest`, `/documents`, `/history` all **200** with real payloads; validation errors 422; unsupported upload 400 |

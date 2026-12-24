@@ -47,9 +47,9 @@ Committed configuration — chunk `1000 / 200`, `k = 5`, threshold `0.30`:
 | Answer correctness | **100.0 %** | ≥ 80 % | ✅ |
 | Refusal accuracy | **100.0 %** | ≥ 90 % | ✅ |
 | False-refusal rate | **0.0 %** (0 / 30) | ≤ 10 % | ✅ |
-| Latency p50 / p95 (end-to-end) | **6.3 ms / 7.6 ms** | — | — |
+| Latency p50 / p95 (end-to-end) | **7.0 ms / 7.8 ms** | — | — |
 
-Retrieval latency is the dominant cost (p50 6.3 ms); generation is 0.0–0.1 ms in
+Retrieval latency is the dominant cost (p50 6.9 ms of the 7.0 ms total); generation is 0.0–0.1 ms in
 this run because answers are produced extractively. With Gemini in the loop the
 end-to-end latency is dominated by the API call (typically 0.8–2.5 s for
 `gemini-2.0-flash`), and retrieval becomes a rounding error — which is exactly
@@ -83,8 +83,8 @@ Both configurations were benchmarked on the same 35 questions
 
 | Configuration | Hit-rate@5 | MRR | Correctness | Refusal accuracy | p95 latency |
 |---|---|---|---|---|---|
-| **1000 / 200 (default)** | **100.0 %** | **0.873** | **100.0 %** | 100.0 % | 6.9 ms |
-| 700 / 140 | 96.7 % | 0.753 | 90.0 % | 100.0 % | 8.0 ms |
+| **1000 / 200 (default)** | **100.0 %** | **0.873** | **100.0 %** | 100.0 % | ≈7 ms |
+| 700 / 140 | 96.7 % | 0.753 | 90.0 % | 100.0 % | ≈7 ms |
 
 Smaller chunks produce 221 vectors instead of 157 (finer granularity, more
 precise matching of single sentences) but they **split multi-sentence facts**.

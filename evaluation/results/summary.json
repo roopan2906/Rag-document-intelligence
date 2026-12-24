@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T09:21:22+00:00",
+  "generated_at": "2026-12-24T09:32:19+00:00",
   "dataset": "NexaLingo demo corpus — RAG benchmark",
   "config": {
     "k": 5,
@@ -22,12 +22,12 @@
     "false_refusal_rate": 0.0,
     "false_refusals": [],
     "missed_refusals": [],
-    "latency_mean_ms": 6.680000000000001,
-    "latency_p50_ms": 6.3,
-    "latency_p95_ms": 7.589999999999999,
-    "retrieval_p50_ms": 6.3,
-    "retrieval_p95_ms": 7.46,
-    "generation_p50_ms": 0.0,
+    "latency_mean_ms": 7.314285714285714,
+    "latency_p50_ms": 7.0,
+    "latency_p95_ms": 7.8,
+    "retrieval_p50_ms": 6.9,
+    "retrieval_p95_ms": 7.7,
+    "generation_p50_ms": 0.1,
     "generation_p95_ms": 0.1,
     "per_category": {
       "factual": {
@@ -71,7 +71,7 @@
     ]
   },
   "comparison": {
-    "temporary rebuild": {
+    "chunk 700 / 140": {
       "k": 5,
       "questions": 35,
       "answerable": 30,
@@ -85,13 +85,13 @@
         "fact-08"
       ],
       "missed_refusals": [],
-      "latency_mean_ms": 7.822857142857143,
-      "latency_p50_ms": 7.5,
-      "latency_p95_ms": 8.229999999999999,
-      "retrieval_p50_ms": 7.4,
-      "retrieval_p95_ms": 8.129999999999999,
+      "latency_mean_ms": 7.668571428571428,
+      "latency_p50_ms": 6.6,
+      "latency_p95_ms": 9.8,
+      "retrieval_p50_ms": 6.5,
+      "retrieval_p95_ms": 9.729999999999999,
       "generation_p50_ms": 0.0,
-      "generation_p95_ms": 0.029999999999999718,
+      "generation_p95_ms": 0.1,
       "per_category": {
         "factual": {
           "count": 10,
@@ -134,5 +134,5 @@
       ]
     }
   },
-  "elapsed_seconds": 0.47
+  "elapsed_seconds": 0.51
 }

@@ -210,7 +210,7 @@ def build_chain(settings: Settings, chunk_size: int | None) -> tuple[RagChain, s
     )
     eval_settings = settings.model_copy(update={"vector_store_dir": tmp_dir})
     chain = RagChain(settings=eval_settings, history=InMemoryHistoryStore(), trace=False)
-    return chain, "temporary rebuild"
+    return chain, f"chunk {chunk_size} / {max(50, int(chunk_size * 0.2))}"
 
 
 def run_benchmark(chain: RagChain, items: Sequence[dict[str, Any]], k: int) -> list[QuestionResult]:
@@ -586,7 +586,7 @@ def plot_category_metrics(
     # -- panel B: chunk-size tuning comparison -------------------------
     if comparison:
         configs = [("1000 / 200", summary)] + [
-            (label.replace("temporary rebuild", "700 / 140"), comp) for label, comp in comparison
+            (label, comp) for label, comp in comparison
         ]
         overall = [
             ("Hit-rate@k", "hit_rate", "#2563a8"),

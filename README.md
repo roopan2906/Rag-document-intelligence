@@ -5,7 +5,7 @@
 **Upload private documents, ask questions, get answers that cite the exact page they came from — and an explicit refusal when the documents don't contain the answer.**
 
 [![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-26%20passing-15803d)](#verification-log)
+[![Tests](https://img.shields.io/badge/tests-30%20passing-15803d)](#verification-log)
 [![Hit-rate@5](https://img.shields.io/badge/hit--rate%405-100%25-15803d)](#evaluation-results)
 [![Refusal accuracy](https://img.shields.io/badge/refusal%20accuracy-100%25-15803d)](#evaluation-results)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](api/main.py)

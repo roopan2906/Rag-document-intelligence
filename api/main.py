@@ -17,6 +17,17 @@ every request (model load is the expensive part).
 
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+
+# Allow `python api/main.py ...` in addition to `python -m src.ingest ...`.
+# When the file is executed as a script there is no package context, so we add
+# the repository root to sys.path and restore the package name for the relative
+# imports below.
+if __package__ in (None, ""):
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    __package__ = "api"
+
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path

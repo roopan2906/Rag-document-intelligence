@@ -469,6 +469,7 @@ Everything below was executed in the build environment on 2026-12-24 (Python 3.1
 | UI | Streamlit on `:8501` + `AppTest` scripted chat turns | page 200, no exceptions, answer with 3 ranked sources + citations, and the off-corpus question refused through the UI |
 | Notebook | `jupyter nbconvert --execute` | **19 cells, 0 errors**, outputs committed |
 | Compose | YAML parsed and asserted (services, ports, env, volumes) | api/app/mongo wired, `API_URL=http://api:8000`, Ollama behind a profile |
+| Fresh-clone replay | `tar` the tracked tree (no `.venv`, no index, no `.env`) into `/tmp`, then ingest → pytest → benchmark → boot uvicorn → `POST /ask` | 157 chunks, 30 passed, metrics unchanged, `/health` ok, answers cite `nexalingo_hr_policy.md`, off-corpus question refused — a clean checkout needs nothing but `pip install` |
 | Docker build | not run in this sandbox (no Docker daemon) | Dockerfiles follow the verified local install path; compose config validated structurally |
 
 **Environment substitutions (both automatic, both visible in `/health`):**

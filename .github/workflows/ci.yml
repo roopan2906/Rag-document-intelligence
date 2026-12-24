@@ -30,11 +30,12 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install CPU-only torch
-        run: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt && pip install -r requirements-dev.txt
+      - name: Install dependencies (CPU-only torch when the CPU index serves it)
+        run: |
+          pip install --upgrade pip
+          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu \
+            || pip install torch==2.16.0
+          pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Build the demo index
         run: python src/ingest.py --docs data/sample_docs --save data/vector_store
@@ -87,8 +88,15 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -r requirements.txt
+      - name: Install dependencies (CPU-only torch when the CPU index serves it)
+        run: |
+          pip install --upgrade pip
+          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu \
+            || pip install torch==2.16.0
+          pip install -r requirements.txt
+      - name: Build the demo index
+        run: python src/ingest.py --docs data/sample_docs --save data/vector_store
+
       - name: Boot the API and ask a question
         run: |
           uvicorn api.main:app --host 127.0.0.1 --port 8000 &

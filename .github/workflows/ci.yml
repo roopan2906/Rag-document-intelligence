@@ -50,7 +50,9 @@ jobs:
         run: |
           # Makes the failure readable in the PR's Files-changed view without
           # digging into the raw job log.
-          tail -n 40 /tmp/pytest.log | while IFS= read -r line; do
+          section=$(sed -n '/^=\+ ERRORS/,$p;/^=\+ FAILURES/,$p' /tmp/pytest.log | head -n 60)
+          if [ -z "$section" ]; then section=$(tail -n 60 /tmp/pytest.log); fi
+          printf '%s\n' "$section" | while IFS= read -r line; do
             echo "::error title=pytest failure::${line:- }"
           done
 

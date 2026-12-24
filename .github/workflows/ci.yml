@@ -41,7 +41,18 @@ jobs:
         run: python src/ingest.py --docs data/sample_docs --save data/vector_store
 
       - name: Run tests
-        run: pytest -v
+        run: |
+          set -o pipefail
+          pytest -v 2>&1 | tee /tmp/pytest.log
+
+      - name: Surface the failing assertion as a check annotation
+        if: failure()
+        run: |
+          # Makes the failure readable in the PR's Files-changed view without
+          # digging into the raw job log.
+          tail -n 40 /tmp/pytest.log | while IFS= read -r line; do
+            echo "::error title=pytest failure::${line:- }"
+          done
 
       - name: Run the evaluation benchmark
         run: python evaluation/evaluate.py --k 5 --threshold 0.3 --compare-chunks 700

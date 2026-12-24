@@ -1,0 +1,138 @@
+{
+  "generated_at": "2026-12-24T09:32:19+00:00",
+  "dataset": "NexaLingo demo corpus — RAG benchmark",
+  "config": {
+    "k": 5,
+    "threshold": 0.3,
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "embedding_backend": "offline-tfidf-svd",
+    "vector_backend": "faiss",
+    "llm_provider": "extractive"
+  },
+  "summary": {
+    "k": 5,
+    "questions": 35,
+    "answerable": 30,
+    "unanswerable": 5,
+    "hit_rate": 1.0,
+    "mrr": 0.8733333333333333,
+    "correctness": 1.0,
+    "refusal_accuracy": 1.0,
+    "false_refusal_rate": 0.0,
+    "false_refusals": [],
+    "missed_refusals": [],
+    "latency_mean_ms": 7.314285714285714,
+    "latency_p50_ms": 7.0,
+    "latency_p95_ms": 7.8,
+    "retrieval_p50_ms": 6.9,
+    "retrieval_p95_ms": 7.7,
+    "generation_p50_ms": 0.1,
+    "generation_p95_ms": 0.1,
+    "per_category": {
+      "factual": {
+        "count": 10,
+        "hit_rate": 1.0,
+        "correctness": 1.0,
+        "avg_top_score": 0.7538400000000001
+      },
+      "numeric": {
+        "count": 6,
+        "hit_rate": 1.0,
+        "correctness": 1.0,
+        "avg_top_score": 0.69335
+      },
+      "multi-hop": {
+        "count": 5,
+        "hit_rate": 1.0,
+        "correctness": 1.0,
+        "avg_top_score": 0.7230800000000001
+      },
+      "yes/no": {
+        "count": 5,
+        "hit_rate": 1.0,
+        "correctness": 1.0,
+        "avg_top_score": 0.8528399999999999
+      },
+      "comparison": {
+        "count": 4,
+        "hit_rate": 1.0,
+        "correctness": 1.0,
+        "avg_top_score": 0.7371749999999999
+      },
+      "unanswerable": {
+        "count": 5,
+        "refusal_accuracy": 1.0
+      }
+    },
+    "providers": [
+      "extractive",
+      "guardrail"
+    ]
+  },
+  "comparison": {
+    "chunk 700 / 140": {
+      "k": 5,
+      "questions": 35,
+      "answerable": 30,
+      "unanswerable": 5,
+      "hit_rate": 0.9666666666666667,
+      "mrr": 0.7527777777777778,
+      "correctness": 0.9,
+      "refusal_accuracy": 1.0,
+      "false_refusal_rate": 0.03333333333333333,
+      "false_refusals": [
+        "fact-08"
+      ],
+      "missed_refusals": [],
+      "latency_mean_ms": 7.668571428571428,
+      "latency_p50_ms": 6.6,
+      "latency_p95_ms": 9.8,
+      "retrieval_p50_ms": 6.5,
+      "retrieval_p95_ms": 9.729999999999999,
+      "generation_p50_ms": 0.0,
+      "generation_p95_ms": 0.1,
+      "per_category": {
+        "factual": {
+          "count": 10,
+          "hit_rate": 1.0,
+          "correctness": 0.9,
+          "avg_top_score": 0.7497
+        },
+        "numeric": {
+          "count": 6,
+          "hit_rate": 0.8333333333333334,
+          "correctness": 0.6666666666666666,
+          "avg_top_score": 0.7114666666666666
+        },
+        "multi-hop": {
+          "count": 5,
+          "hit_rate": 1.0,
+          "correctness": 1.0,
+          "avg_top_score": 0.6977800000000001
+        },
+        "yes/no": {
+          "count": 5,
+          "hit_rate": 1.0,
+          "correctness": 1.0,
+          "avg_top_score": 0.8261200000000001
+        },
+        "comparison": {
+          "count": 4,
+          "hit_rate": 1.0,
+          "correctness": 1.0,
+          "avg_top_score": 0.768025
+        },
+        "unanswerable": {
+          "count": 5,
+          "refusal_accuracy": 1.0
+        }
+      },
+      "providers": [
+        "extractive",
+        "guardrail"
+      ]
+    }
+  },
+  "elapsed_seconds": 0.51
+}

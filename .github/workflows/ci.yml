@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "arena/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests + evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      # Hermetic, network-free configuration for CI: the offline embedder and the
+      # extractive LLM keep the job deterministic and fast. Swap these to test the
+      # Hugging Face model or a live provider.
+      EMBEDDING_BACKEND: offline
+      LLM_PROVIDER: extractive
+      HISTORY_BACKEND: memory
+      LOG_LEVEL: WARNING
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies (CPU-only torch when the CPU index serves it)
+        run: |
+          pip install --upgrade pip
+          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu \
+            || pip install torch==2.16.0
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Build the demo index
+        run: python src/ingest.py --docs data/sample_docs --save data/vector_store
+
+      - name: Run tests
+        run: |
+          set -o pipefail
+          pytest -v 2>&1 | tee /tmp/pytest.log
+
+      - name: Surface pytest output as one check annotation
+        if: failure()
+        run: |
+          # One multi-line annotation is easier to read than 60 single-line ones
+          # (and survives the annotation limit). Newlines are %0A-escaped.
+          {
+            sed -n '/^=\+ ERRORS/,$p;/^=\+ FAILURES/,$p' /tmp/pytest.log | head -n 45
+            echo "---- installed versions ----"
+            pip list 2>/dev/null | grep -Ei "pydantic|langchain|pymupdf|faiss|numpy|scikit|torch|transformers|docx|fastapi|starlette|httpx|chroma" || true
+          } > /tmp/annotation.txt
+          [ -s /tmp/annotation.txt ] || tail -n 45 /tmp/pytest.log > /tmp/annotation.txt
+          msg=$(head -c 6000 /tmp/annotation.txt | sed -e 's/%/%25/g' -e 's/\r//g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=pytest failure::${msg}"
+
+      - name: Run the evaluation benchmark
+        run: python evaluation/evaluate.py --k 5 --threshold 0.3 --compare-chunks 700
+
+      - name: Enforce metric targets
+        run: |
+          python - <<'PY'
+          import json, sys
+          summary = json.load(open("evaluation/results/summary.json"))["summary"]
+          targets = {"hit_rate": 0.85, "correctness": 0.80, "refusal_accuracy": 0.90}
+          failed = []
+          for metric, target in targets.items():
+              value = summary[metric]
+              status = "PASS" if value >= target else "FAIL"
+              print(f"{metric:<18} {value:.3f} (target {target:.2f}) -> {status}")
+              if value < target:
+                  failed.append(metric)
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Upload evaluation artefacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-results
+          path: |
+            evaluation/results/metrics_report.md
+            evaluation/results/summary.json
+            evaluation/results/per_question.csv
+            evaluation/results/metric_category_breakdown.png
+          retention-days: 30
+
+  api-smoke:
+    name: API smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EMBEDDING_BACKEND: offline
+      LLM_PROVIDER: extractive
+      HISTORY_BACKEND: memory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies (CPU-only torch when the CPU index serves it)
+        run: |
+          pip install --upgrade pip
+          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu \
+            || pip install torch==2.16.0
+          pip install -r requirements.txt
+      - name: Build the demo index
+        run: python src/ingest.py --docs data/sample_docs --save data/vector_store
+
+      - name: Boot the API and ask a question
+        run: |
+          uvicorn api.main:app --host 127.0.0.1 --port 8000 &
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:8000/health > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8000/health | python -m json.tool
+          curl -sf -X POST http://127.0.0.1:8000/ask \
+            -H 'Content-Type: application/json' \
+            -d '{"question":"What is the employee referral bonus?","session_id":"ci"}' \
+            | python -m json.tool

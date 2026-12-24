@@ -1,0 +1,121 @@
+# ============================================================
+#  One-command deployment:  docker compose up --build
+#
+#  Services
+#    api    FastAPI + FAISS + embeddings + LLM layer   :8000
+#    app    Streamlit chat UI                          :8501
+#    mongo  MongoDB 7 for conversation history         :27017
+#    ollama (optional profile, see the bottom of this file)
+#
+#  Everything shares the `rag-net` network. The UI reaches the API as
+#  http://api:8000 server-side, so no hostnames are baked into the browser.
+# ============================================================
+name: rag-document-intelligence
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: rag-document-intelligence-api:latest
+    container_name: rag-api
+    ports:
+      - "8000:8000"
+    environment:
+      # ---- LLM (empty GEMINI_API_KEY => Ollama, then extractive mode) ----
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      # ---- Conversation history ----
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: ${MONGO_DB:-rag_intelligence}
+      HISTORY_BACKEND: ${HISTORY_BACKEND:-auto}
+      # ---- Retrieval ----
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-auto}
+      CHUNK_SIZE: ${CHUNK_SIZE:-1000}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-200}
+      TOP_K: ${TOP_K:-5}
+      SCORE_THRESHOLD: ${SCORE_THRESHOLD:-0.3}
+      MIN_WEIGHTED_COVERAGE: ${MIN_WEIGHTED_COVERAGE:-0.4}
+      VECTOR_BACKEND: ${VECTOR_BACKEND:-faiss}
+      VECTOR_STORE_DIR: /app/data/vector_store
+      SAMPLE_DOCS_DIR: /app/data/sample_docs
+      UPLOAD_DIR: /app/data/uploads
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - vector_store:/app/data/vector_store
+      - model_cache:/app/.cache
+      - ./data/sample_docs:/app/data/sample_docs
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - rag-net
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    image: rag-document-intelligence-app:latest
+    container_name: rag-app
+    ports:
+      - "8501:8501"
+    environment:
+      # server-to-server call inside the compose network
+      API_URL: http://api:8000
+      API_TIMEOUT: ${API_TIMEOUT:-120}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - rag-net
+
+  mongo:
+    image: mongo:7
+    container_name: rag-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - rag-net
+
+  # ------------------------------------------------------------------
+  # OPTIONAL: local LLM. Enable with:
+  #     docker compose --profile ollama up -d
+  #     docker compose exec ollama ollama pull llama3.2
+  # Then set LLM_PROVIDER=ollama (or leave auto: it is detected).
+  # ------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-ollama
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - rag-net
+
+volumes:
+  vector_store:
+  model_cache:
+  mongo_data:
+  ollama_models:
+
+networks:
+  rag-net:
+    driver: bridge

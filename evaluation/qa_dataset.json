@@ -1,0 +1,520 @@
+{
+  "name": "NexaLingo demo corpus — RAG benchmark",
+  "version": "1.0",
+  "created": "2025-06-02",
+  "documents": [
+    "nexalingo_hr_policy.md",
+    "nexalingo_product_faq.md",
+    "nexalingo_employee_handbook.pdf",
+    "nexalingo_fy2025_annual_report.pdf",
+    "research_tracemonkey_jit.pdf"
+  ],
+  "metrics": {
+    "hit_rate": "at least one top-k chunk comes from expected_source and contains one of anchor_phrases",
+    "mrr": "1 / rank of the first relevant chunk in the top-k list",
+    "answer_correct": ">=50% of expected_keywords appear in the answer AND the answer is not a refusal",
+    "refusal_accuracy": "unanswerable questions answered with the canonical refusal sentence"
+  },
+  "items": [
+    {
+      "id": "fact-01",
+      "category": "factual",
+      "question": "What is the employee referral bonus?",
+      "expected_answer": "INR 50,000 for engineering roles and INR 75,000 for senior roles (L5 and above), paid in two instalments after 90 and 180 days.",
+      "expected_keywords": [
+        "50,000",
+        "75,000"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "Employee referral bonus"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-02",
+      "category": "factual",
+      "question": "Which file formats does NexaLingo support for upload?",
+      "expected_answer": "PDF, DOCX, TXT and Markdown; scanned PDFs need the Enterprise OCR add-on.",
+      "expected_keywords": [
+        "pdf",
+        "docx",
+        "markdown"
+      ],
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Which file formats are supported"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-03",
+      "category": "factual",
+      "question": "What is the maximum file size that can be uploaded?",
+      "expected_answer": "50 MB per file.",
+      "expected_keywords": [
+        "50 mb"
+      ],
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Maximum file size"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-04",
+      "category": "factual",
+      "question": "Who chairs the Internal Committee for harassment complaints?",
+      "expected_answer": "The Head of People and Culture chairs the five-member Internal Committee, which includes one external member.",
+      "expected_keywords": [
+        "head of people",
+        "external member"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "Internal Committee"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-05",
+      "category": "factual",
+      "question": "What is the per-diem allowance for international travel?",
+      "expected_answer": "USD 75 per day; the domestic per-diem is INR 2,500 per day.",
+      "expected_keywords": [
+        "usd 75"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "Per-diem"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-06",
+      "category": "factual",
+      "question": "Which language model does the hosted NexaLingo service use by default?",
+      "expected_answer": "Google Gemini 2.0 Flash; Ollama with llama3.2 is the on-premise option.",
+      "expected_keywords": [
+        "gemini 2.0 flash"
+      ],
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Which language models are available"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-07",
+      "category": "factual",
+      "question": "What is the annual learning and development budget per employee?",
+      "expected_answer": "INR 40,000 per employee per financial year; unused budget does not carry forward.",
+      "expected_keywords": [
+        "40,000"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "Learning and development budget"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-08",
+      "category": "factual",
+      "question": "What is the minimum password length required by the security policy?",
+      "expected_answer": "At least fourteen characters, unique per service, stored only in the company password manager.",
+      "expected_keywords": [
+        "fourteen characters"
+      ],
+      "expected_source": "nexalingo_employee_handbook.pdf",
+      "anchor_phrases": [
+        "Passwords must be at least fourteen characters"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-09",
+      "category": "factual",
+      "question": "How long is the probation period for new employees?",
+      "expected_answer": "Six months, extendable once by a maximum of three months.",
+      "expected_keywords": [
+        "six months"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "probation period of six months"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "fact-10",
+      "category": "factual",
+      "question": "In which cloud regions is customer data stored?",
+      "expected_answer": "us-east-1 (N. Virginia), eu-west-1 (Ireland) or ap-south-1 (Mumbai), chosen at workspace creation.",
+      "expected_keywords": [
+        "us-east-1",
+        "eu-west-1",
+        "ap-south-1"
+      ],
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Documents are stored in the region selected at workspace creation"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "num-01",
+      "category": "numeric",
+      "question": "What was NexaLingo's revenue in FY2025?",
+      "expected_answer": "INR 42.6 crore, up from INR 28.4 crore in FY2024.",
+      "expected_keywords": [
+        "42.6"
+      ],
+      "expected_source": "nexalingo_fy2025_annual_report.pdf",
+      "anchor_phrases": [
+        "Revenue: INR 42.6 crore",
+        "Revenue grew to INR 42.6 crore"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "num-02",
+      "category": "numeric",
+      "question": "What was the net loss for FY2025?",
+      "expected_answer": "INR 3.2 crore, narrowed from INR 5.8 crore the previous year.",
+      "expected_keywords": [
+        "3.2 crore"
+      ],
+      "expected_source": "nexalingo_fy2025_annual_report.pdf",
+      "anchor_phrases": [
+        "Net loss narrowed to INR 3.2 crore"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "num-03",
+      "category": "numeric",
+      "question": "How many employees did NexaLingo have at the end of FY2025?",
+      "expected_answer": "214 employees, up from 156, of whom 38 percent are women.",
+      "expected_keywords": [
+        "214"
+      ],
+      "expected_source": "nexalingo_fy2025_annual_report.pdf",
+      "anchor_phrases": [
+        "Headcount reached 214"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "num-04",
+      "category": "numeric",
+      "question": "What was the gross margin in FY2025?",
+      "expected_answer": "71 percent, improved from 66 percent in FY2024.",
+      "expected_keywords": [
+        "71 percent"
+      ],
+      "expected_source": "nexalingo_fy2025_annual_report.pdf",
+      "anchor_phrases": [
+        "Gross margin improved to 71 percent"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "num-05",
+      "category": "numeric",
+      "question": "How many queries did the platform process during the year?",
+      "expected_answer": "41 million queries with 99.96 percent monthly uptime.",
+      "expected_keywords": [
+        "41 million"
+      ],
+      "expected_source": "nexalingo_fy2025_annual_report.pdf",
+      "anchor_phrases": [
+        "processed 41 million queries"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "num-06",
+      "category": "numeric",
+      "question": "What is the hotel ceiling per night in Tier-1 cities?",
+      "expected_answer": "INR 6,000 per night in Tier-1 cities and INR 4,000 elsewhere.",
+      "expected_keywords": [
+        "6,000"
+      ],
+      "expected_source": "nexalingo_employee_handbook.pdf",
+      "anchor_phrases": [
+        "Hotel ceilings are INR 6,000 per night"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-01",
+      "category": "multi-hop",
+      "question": "An L5 employee resigns after confirmation. How much notice must they serve, and when is full and final settlement paid?",
+      "expected_answer": "90 days of notice for L5 and above; full and final settlement including up to 12 days of earned leave encashment is paid within 45 days.",
+      "expected_keywords": [
+        "90 days",
+        "45 days"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "employees at L5 and above serve 90 days",
+        "Full and final settlement"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-02",
+      "category": "multi-hop",
+      "question": "What laptop do engineering employees receive on day one, and what is the home-office equipment allowance?",
+      "expected_answer": "A 14-inch MacBook Pro with 32 GB of memory, plus a one-time INR 25,000 home-office allowance once every three years.",
+      "expected_keywords": [
+        "macbook",
+        "25,000"
+      ],
+      "expected_source": "nexalingo_employee_handbook.pdf",
+      "anchor_phrases": [
+        "Collect your laptop",
+        "home-office equipment allowance is INR 25,000"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-03",
+      "category": "multi-hop",
+      "question": "How long may an employee work from outside India, and what approval is needed?",
+      "expected_answer": "Up to 30 calendar days per financial year, with written approval from the manager and People and Culture.",
+      "expected_keywords": [
+        "30",
+        "approval"
+      ],
+      "expected_source": "nexalingo_employee_handbook.pdf",
+      "anchor_phrases": [
+        "Working from outside India is limited to 30 calendar days"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-04",
+      "category": "multi-hop",
+      "question": "What does the Enterprise tier include that the Growth tier does not, and how is it priced?",
+      "expected_answer": "Enterprise is custom-priced and adds VPC or on-premise deployment, SAML, SCIM provisioning, unlimited seats and the OCR add-on.",
+      "expected_keywords": [
+        "custom",
+        "vpc"
+      ],
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Enterprise",
+        "vpc"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "multi-05",
+      "category": "multi-hop",
+      "question": "How many paying customers did NexaLingo have at year end and what was the net revenue retention?",
+      "expected_answer": "340 paying customers, up from 198, with net revenue retention of 118 percent.",
+      "expected_keywords": [
+        "340",
+        "118"
+      ],
+      "expected_source": "nexalingo_fy2025_annual_report.pdf",
+      "anchor_phrases": [
+        "340 paying customers",
+        "net revenue retention"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "yesno-01",
+      "category": "yes/no",
+      "question": "Does the Starter plan include SAML single sign-on?",
+      "expected_answer": "No. SAML 2.0 SSO is available on Growth and Enterprise; Starter does not include SSO.",
+      "expected_keywords": [
+        "sso"
+      ],
+      "expected_polarity": "no",
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Starter does not include SSO"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "yesno-02",
+      "category": "yes/no",
+      "question": "Is business class travel allowed for a five-hour international flight?",
+      "expected_answer": "No. Business class is standard only for journeys of six hours or more.",
+      "expected_keywords": [
+        "six hours"
+      ],
+      "expected_polarity": "no",
+      "expected_source": "nexalingo_employee_handbook.pdf",
+      "anchor_phrases": [
+        "Business class requires director approval"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "yesno-03",
+      "category": "yes/no",
+      "question": "Are scanned PDFs supported on every pricing plan?",
+      "expected_answer": "No. OCR is an add-on that ships with the Enterprise plan.",
+      "expected_keywords": [
+        "ocr"
+      ],
+      "expected_polarity": "no",
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Scanned PDFs require an OCR add-on"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "yesno-04",
+      "category": "yes/no",
+      "question": "Does NexaLingo train its models on customer documents?",
+      "expected_answer": "No. Customer content is never used to train models.",
+      "expected_keywords": [
+        "train"
+      ],
+      "expected_polarity": "no",
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "never uses customer content to train models"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "yesno-05",
+      "category": "yes/no",
+      "question": "Is maternity leave of 26 weeks available to employees?",
+      "expected_answer": "Yes. Maternity leave is 26 weeks under the Maternity Benefit Act, 1961.",
+      "expected_keywords": [
+        "26 weeks"
+      ],
+      "expected_polarity": "yes",
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "Maternity leave"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "cmp-01",
+      "category": "comparison",
+      "question": "Compare the Starter and Growth pricing tiers.",
+      "expected_answer": "Starter is USD 29 per month with 3 seats and 1,000 queries; Growth is USD 99 with 10 seats and 10,000 queries plus SSO and audit-log export.",
+      "expected_keywords": [
+        "29",
+        "99",
+        "3",
+        "10"
+      ],
+      "expected_source": "nexalingo_product_faq.md",
+      "anchor_phrases": [
+        "Starter",
+        "Growth"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "cmp-02",
+      "category": "comparison",
+      "question": "How did revenue change between FY2024 and FY2025?",
+      "expected_answer": "Revenue rose from INR 28.4 crore to INR 42.6 crore, growth of 50 percent.",
+      "expected_keywords": [
+        "28.4",
+        "42.6",
+        "50 percent"
+      ],
+      "expected_source": "nexalingo_fy2025_annual_report.pdf",
+      "anchor_phrases": [
+        "Revenue: INR 42.6 crore"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "cmp-03",
+      "category": "comparison",
+      "question": "How does paternity leave compare with maternity leave?",
+      "expected_answer": "Paternity leave is 15 working days within six months of birth, whereas maternity leave is 26 weeks.",
+      "expected_keywords": [
+        "15 working days",
+        "26 weeks"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "Paternity leave",
+        "Maternity leave"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "cmp-04",
+      "category": "comparison",
+      "question": "Compare the domestic and international per-diem allowances.",
+      "expected_answer": "Domestic per-diem is INR 2,500 per day and international per-diem is USD 75 per day, halved when meals are provided.",
+      "expected_keywords": [
+        "2,500",
+        "usd 75"
+      ],
+      "expected_source": "nexalingo_hr_policy.md",
+      "anchor_phrases": [
+        "Per-diem"
+      ],
+      "answerable": true
+    },
+    {
+      "id": "unans-01",
+      "category": "unanswerable",
+      "question": "What is the capital city of France?",
+      "expected_answer": "The documents do not contain this information; the assistant must refuse.",
+      "expected_keywords": [],
+      "expected_source": null,
+      "anchor_phrases": [],
+      "answerable": false
+    },
+    {
+      "id": "unans-02",
+      "category": "unanswerable",
+      "question": "Who won the 2018 FIFA World Cup final?",
+      "expected_answer": "The documents do not contain this information; the assistant must refuse.",
+      "expected_keywords": [],
+      "expected_source": null,
+      "anchor_phrases": [],
+      "answerable": false
+    },
+    {
+      "id": "unans-03",
+      "category": "unanswerable",
+      "question": "What is NexaLingo's stock ticker symbol on the NSE?",
+      "expected_answer": "No listing or ticker is mentioned in the documents; the assistant must refuse.",
+      "expected_keywords": [],
+      "expected_source": null,
+      "anchor_phrases": [],
+      "answerable": false
+    },
+    {
+      "id": "unans-04",
+      "category": "unanswerable",
+      "question": "How many vacation days do external contractors receive?",
+      "expected_answer": "Contractor leave is not covered by these documents; the assistant must refuse.",
+      "expected_keywords": [],
+      "expected_source": null,
+      "anchor_phrases": [],
+      "answerable": false
+    },
+    {
+      "id": "unans-05",
+      "category": "unanswerable",
+      "question": "What is the personal mobile number of the Chief Executive Officer?",
+      "expected_answer": "Personal contact details are not in the documents; the assistant must refuse.",
+      "expected_keywords": [],
+      "expected_source": null,
+      "anchor_phrases": [],
+      "answerable": false
+    }
+  ]
+}

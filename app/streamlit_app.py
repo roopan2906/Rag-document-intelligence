@@ -15,10 +15,20 @@ from __future__ import annotations
 import os
 import uuid
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import requests
 import streamlit as st
+
+# Load .env so `cp .env.example .env` behaves the same for the UI as it does for
+# the API (pydantic-settings only reads it for the backend).
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except Exception:  # noqa: BLE001 - python-dotenv is optional for the UI
+    pass
 
 API_URL = os.getenv("API_URL", "http://localhost:8000").rstrip("/")
 REQUEST_TIMEOUT = float(os.getenv("API_TIMEOUT", "120"))

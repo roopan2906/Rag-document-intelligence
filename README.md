@@ -107,6 +107,44 @@ Or use the shortcuts: `make ingest`, `make api`, `make ui`, `make test`, `make e
 | `MONGO_URI` reachable | history in MongoDB | SQLite (`data/history.db`), then in-memory |
 | Hugging Face reachable | MiniLM-L6-v2 embeddings (384-d) | offline TF-IDF+SVD embedder, reported by `/health` |
 
+Everything else has a working default. The complete list, if you want to tune behaviour:
+
+<details>
+<summary><b>All environment variables</b></summary>
+
+| Variable | Default | What it does |
+|---|---|---|
+| `GEMINI_API_KEY` | *unset* | Enables Google Gemini answers. Empty → next provider. |
+| `GEMINI_MODEL` | `gemini-2.0-flash` | Gemini model id (`gemini-1.5-flash` also works). |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama endpoint. |
+| `OLLAMA_MODEL` | `llama3.2` | Ollama model to call. |
+| `LLM_PROVIDER` | `auto` | Pin the provider order: `auto`, `gemini`, `ollama`, `extractive`. Forcing `extractive` makes runs fully deterministic (CI does this). |
+| `MONGO_URI` / `MONGO_DB` | `mongodb://localhost:27017` / `rag_intelligence` | History database. |
+| `HISTORY_BACKEND` | `auto` | `auto`, `mongo`, `sqlite`, `memory`. |
+| `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Any sentence-transformers model id. |
+| `EMBEDDING_BACKEND` | `auto` | `sentence-transformers` makes a missing model a hard error instead of a silent fallback. |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1000` / `200` | Splitter settings (validated: overlap must be smaller than size). |
+| `TOP_K` | `5` | Chunks retrieved per question. |
+| `SCORE_THRESHOLD` | `0.3` | Minimum cosine similarity to keep a chunk. |
+| `MIN_WEIGHTED_COVERAGE` | `0.4` | Guardrail sensitivity for rare question terms. |
+| `VECTOR_BACKEND` | `faiss` | `faiss` or `chroma`. |
+| `VECTOR_STORE_DIR` | `data/vector_store` | Where the index is persisted. |
+| `SAMPLE_DOCS_DIR` | `data/sample_docs` | Corpus folder; uploads land here before a rebuild. |
+| `UPLOAD_DIR` | `data/uploads` | Staging area for uploaded files. |
+| `API_URL` | `http://localhost:8000` | Read **server-side** by Streamlit (`http://api:8000` in Compose). |
+| `API_TIMEOUT` | `120` | Seconds the UI waits for `/ask`. |
+| `API_HOST` / `API_PORT` | `0.0.0.0` / `8000` | Bind address for `python api/main.py`. |
+| `CORS_ORIGINS` | `*` | Comma-separated allowed origins. |
+| `LOG_LEVEL` | `INFO` | Log verbosity. |
+| `TRACE_FILE` | `data/rag_trace.jsonl` | Append-only JSONL trace of every RAG call (pass `trace=False` to `RagChain` to disable in code). |
+| `GEMINI_API_BASE` | Google's v1beta endpoint | Override for a proxy or a self-hosted Gemini-compatible gateway. |
+| `LLM_TIMEOUT_S` | `60` | Per-request timeout for Gemini and Ollama calls. |
+| `MAX_CONTEXT_TOKENS` | `3000` | Context budget; chunks are dropped from the tail when the budget is exceeded. |
+| `MAX_HISTORY_EXCHANGES` | `3` | Conversation turns quoted into the prompt for follow-up questions. |
+| `MONGO_TIMEOUT_MS` | `1500` | How long to wait for Mongo before switching to SQLite. |
+
+</details>
+
 > **Verified in a restricted sandbox.** The build environment had no access to `huggingface.co` and no LLM credentials, so the committed benchmark ran with the **offline embedder** and **extractive answers**. Both substitutions are provider-transparent, recorded in `evaluation/results/summary.json`, surfaced by `/health`, and discussed in [Limitations](#limitations-and-honest-caveats). Everything else — chunking, FAISS, retrieval, guardrail, citations, API, UI, Docker, tests — is exactly the production path.
 
 ---
@@ -230,7 +268,7 @@ Smaller chunks fragmented multi-sentence facts (the "214 employees" and "INR 42.
 | REST API with validation | ✅ 7 endpoints, Pydantic schemas, clear errors | [api/main.py](api/main.py) |
 | Chat UI with source cards | ✅ citations, scores, latency, provider badge | [app/streamlit_app.py](app/streamlit_app.py) |
 | Benchmark harness | ✅ hit-rate@5, MRR, correctness, refusal, latency, failure analysis | [evaluation/evaluate.py](evaluation/evaluate.py) |
-| Tests | ✅ 26 tests, ~2.5 s, hermetic | [tests/test_rag.py](tests/test_rag.py) |
+| Tests | ✅ 30 tests, ~3 s, hermetic | [tests/test_rag.py](tests/test_rag.py) |
 | Docker Compose deployment | ✅ api + app + mongo + optional ollama | [docker-compose.yml](docker-compose.yml) |
 | Walkthrough notebook | ✅ 19 executed cells | [notebooks/rag_walkthrough.ipynb](notebooks/rag_walkthrough.ipynb) |
 | CI | ✅ tests + benchmark + metric gate + API smoke test | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
@@ -411,7 +449,7 @@ rag-document-intelligence/
 │
 └── tests/
     ├── conftest.py                # hermetic fixtures (temp corpus, offline embedder)
-    └── test_rag.py                # 26 tests: ingest → retrieve → answer → API
+    └── test_rag.py                # 30 tests: ingest → retrieve → answer → API
 ```
 
 ---
@@ -426,9 +464,9 @@ Everything below was executed in the build environment on 2026-12-24 (Python 3.1
 | Retrieval quality | gold chunk rank across the 30 answerable benchmark questions | rank 1 for **23/30**, rank 2 for 6/30, rank 5 for 1/30 — hit-rate@5 100 % |
 | Benchmark | `python evaluation/evaluate.py --compare-chunks 700` | hit-rate@5 **100 %**, MRR **0.873**, correctness **100 %**, refusal **100 %**, p95 **7.6 ms** |
 | Depth sweep | `python evaluation/evaluate.py --k 3` | hit-rate@3 96.7 %, MRR 0.867 — confirms `k=5` default |
-| Tests | `pytest -v` | **26 passed in 2.49 s** |
+| Tests | `pytest -v` | **30 passed in 2.44 s** |
 | API | `uvicorn api.main:app` + curl every endpoint | `/`, `/health`, `/ask`, `/ingest`, `/documents`, `/history` all **200** with real payloads; validation errors 422; unsupported upload 400 |
-| UI | Streamlit on `:8501` + `AppTest` scripted chat turn | page 200, no exceptions, question answered with 5 sources and citations |
+| UI | Streamlit on `:8501` + `AppTest` scripted chat turns | page 200, no exceptions, answer with 3 ranked sources + citations, and the off-corpus question refused through the UI |
 | Notebook | `jupyter nbconvert --execute` | **19 cells, 0 errors**, outputs committed |
 | Compose | YAML parsed and asserted (services, ports, env, volumes) | api/app/mongo wired, `API_URL=http://api:8000`, Ollama behind a profile |
 | Docker build | not run in this sandbox (no Docker daemon) | Dockerfiles follow the verified local install path; compose config validated structurally |

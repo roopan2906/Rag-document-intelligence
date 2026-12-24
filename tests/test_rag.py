@@ -323,3 +323,39 @@ def test_chain_requires_index_when_auto_build_disabled(settings, tmp_path):
     empty_settings = settings.model_copy(update={"vector_store_dir": tmp_path / "nothing"})
     with pytest.raises(RuntimeError):
         RagChain(settings=empty_settings, auto_build_index=False)
+
+
+# ---------------------------------------------------------------------------
+# Provider pinning (LLM_PROVIDER / HISTORY_BACKEND)
+# ---------------------------------------------------------------------------
+def test_forced_extractive_is_deterministic(settings):
+    from src.llm import build_llm_chain
+
+    pinned = settings.model_copy(update={"llm_provider": "extractive", "gemini_api_key": ""})
+    chain = build_llm_chain(pinned)
+    assert [p.name for p in chain.providers] == ["extractive"]
+    assert chain.provider_name == "extractive"
+
+
+def test_forced_gemini_without_key_keeps_extractive_fallback(settings):
+    from src.llm import build_llm_chain
+
+    pinned = settings.model_copy(update={"llm_provider": "gemini", "gemini_api_key": ""})
+    chain = build_llm_chain(pinned)
+    assert [p.name for p in chain.providers] == ["gemini", "extractive"]
+
+
+def test_forced_sqlite_history_backend(settings, tmp_path):
+    from src.history import build_history_store
+
+    pinned = settings.model_copy(update={"history_backend": "sqlite"})
+    store = build_history_store(pinned)
+    assert type(store).__name__ == "SqliteHistoryStore"
+    assert store.health()["status"] == "ok"
+
+
+def test_forced_memory_history_backend(settings):
+    from src.history import build_history_store
+
+    pinned = settings.model_copy(update={"history_backend": "memory"})
+    assert type(build_history_store(pinned)).__name__ == "InMemoryHistoryStore"

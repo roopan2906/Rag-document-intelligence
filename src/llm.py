@@ -325,10 +325,27 @@ def build_llm_chain(settings: Settings | None = None) -> LLMChain:
 
     if forced == "gemini":
         providers = [gemini, extractive]
+        if not gemini.available():
+            logger.warning(
+                "LLM_PROVIDER=gemini but GEMINI_API_KEY is empty -> Gemini will fail and the "
+                "chain will serve extractive excerpts. Set the key to get generated answers."
+            )
+        else:
+            logger.info("LLM provider pinned to Gemini (%s)", settings.gemini_model)
     elif forced == "ollama":
         providers = [ollama, extractive]
+        if not ollama.available():
+            logger.warning(
+                "LLM_PROVIDER=ollama but no Ollama server answered at %s -> the chain will serve "
+                "extractive excerpts. Start Ollama or run: ollama pull %s",
+                settings.ollama_base_url,
+                settings.ollama_model,
+            )
+        else:
+            logger.info("LLM provider pinned to Ollama (%s)", settings.ollama_model)
     elif forced == "extractive":
         providers = [extractive]
+        logger.info("LLM provider pinned to extractive mode (LLM_PROVIDER=extractive)")
     else:  # auto
         if gemini.available():
             providers = [gemini, extractive]
